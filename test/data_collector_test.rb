@@ -106,8 +106,10 @@ class DataCollectorTest < Minitest::Test
 
     rules.run(rule, data, output)
 
-    assert_equal(6, output[:tag].size)
-    assert_equal('2,4,6,3,6,9', output[:tag].join(','))
+    # assert_equal(6, output[:tag].size)
+    # Added .flatten.uniq in DataCollector::RulesNg::apply_rule()
+    assert_equal(5, output[:tag].size)
+    assert_equal('2,4,6,3,9', output[:tag].join(','))
   end
 
 end

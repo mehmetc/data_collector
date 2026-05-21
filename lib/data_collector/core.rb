@@ -1,5 +1,6 @@
 # encoding: utf-8
 require 'jsonpath'
+require "json_p3"
 require 'proxy_logger'
 
 require_relative 'input'
@@ -101,12 +102,22 @@ module DataCollector
 
     # evaluator http://jsonpath.com/
     # uitleg http://goessner.net/articles/JsonPath/index.html
+    # 2026 05 21 overgeschakeld naar json_p3
+    #  - path mag niet starten met @. 
+    #  - return an object with location and value (jsonpath geeft enkel waardes)
+    #  - 
     def filter(data, filter_path)
       filtered = []
       if filter_path.is_a?(Array) && data.is_a?(Array)
         filtered = data.map {|m| m.select {|k, v| filter_path.include?(k.to_sym)}}
       elsif filter_path.is_a?(String)
-        filtered = JsonPath.on(data, filter_path)
+
+        # json_path_filtered = JsonPath.on(data, filter_path)
+        
+        filter_path = filter_path.sub(/^@/, '$') 
+        result = JSONP3.find(filter_path, data)
+        filtered = result.map(&:value)
+
       end
 
       filtered = [filtered] unless filtered.is_a?(Array)
