@@ -53,6 +53,14 @@ class DataCollectorNgTest < Minitest::Test
               ]
           }
       },
+      'rs_map_with_boolean_json_filter' => {
+          'datafield' => {
+              '$.datafield[?(  @._tag=="710" && @.subfield[?(@._code=="4" && @["$text"]=="prt")] )].subfield' => lambda { |d,o|
+                  d
+              }
+          }
+      },
+
       'rs_raises_error' => {
         'bad_rule' => {
           '@' => lambda do |d|
@@ -138,6 +146,40 @@ class DataCollectorNgTest < Minitest::Test
     rules_ng.run(RULE_SET['rs_only_filter'], data, output)
 
     assert_equal(["This is a title"], output[:only_filter])
+  end
+
+
+  def test_boolean_json_filter
+    output.clear
+    data =  {
+      "datafield" => [
+          {
+            "subfield" => [
+              {"$text" => "Zangrius, Petrus I", "_code" => "a"},
+              {"$text" => "Leuven", "_code" => "c"},
+              {"$text" => "1559-1582", "_code" => "d"},
+              {"$text" => "prt", "_code" => "4"}
+            ],
+            "_tag" => "710",
+            "_ind1" => "2",
+            "_ind2" => " "
+          },
+          {
+            "subfield" => [
+              {"$text" => "Masius, Joannes I", "_code" => "a"},
+              {"$text" => "Leuven", "_code" => "c"},
+              {"$text" => "1567-1632?", "_code" => "d"},
+              {"$text" => "aut", "_code" => "4"}
+            ],
+            "_tag" => "710",
+            "_ind1" => "2",
+            "_ind2" => " "
+          },
+      ]
+    }
+    rules_ng.run(RULE_SET['rs_map_with_boolean_json_filter'], data, output)
+
+    assert_equal([{"$text" => "Zangrius, Petrus I", "_code" => "a"}, {"$text" => "Leuven", "_code" => "c"}, {"$text" => "1559-1582", "_code" => "d"}, {"$text" => "prt", "_code" => "4"}], output[:datafield])
   end
 
   def test_bad_rule

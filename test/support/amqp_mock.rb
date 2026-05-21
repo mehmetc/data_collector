@@ -99,15 +99,30 @@ module AMQPMock
   end
 end
 
-# Block real gem loading
-original_require = method(:require)
-define_method(:require) do |name|
-  if AMQPMock::BLOCKED_REQUIRES.include?(name.to_s)
-    true
-  else
-    original_require.call(name)
+
+# --- SAFE REQUIRE FILTER (REPLACEMENT) ---
+module RequireFilter
+  def require(name)
+    name = name.to_s
+
+    # Only block the gems we mock
+    return true if AMQPMock::BLOCKED_REQUIRES.include?(name)
+
+    super
   end
 end
+Kernel.prepend(RequireFilter)
+
+
+# Block real gem loading
+# original_require = method(:require)
+# define_method(:require) do |name|
+#   if AMQPMock::BLOCKED_REQUIRES.include?(name.to_s)
+#     true
+#   else
+#     original_require.call(name)
+#   end
+# end
 
 # Mock Bunny module
 module Bunny
