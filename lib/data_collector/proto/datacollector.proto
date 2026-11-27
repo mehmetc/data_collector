@@ -1,0 +1,13 @@
+syntax = "proto3";
+package data_collector;
+
+option java_multiple_files = true;
+option java_outer_classname = "DataCollectorProto";
+option java_package = "be.celik";
+option ruby_package = "data_collector";
+
+import "google/protobuf/struct.proto";
+
+message MessageStruct {
+  google.protobuf.Struct data = 1;
+}

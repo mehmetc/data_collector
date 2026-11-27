@@ -21,7 +21,7 @@ class DataCollectorInputTest < Minitest::Test
       headers: {
         'Connection' => 'close',
         'Host' => 'www.example.com',
-        'User-Agent' => 'http.rb/5.2.0'
+        'User-Agent' => HTTP::Request::USER_AGENT
       }).to_return(status: 200, body: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
   <collection>
       <record>apple</record>
@@ -113,7 +113,7 @@ class DataCollectorInputTest < Minitest::Test
         headers: {
           'Connection'=>'close',
           'Host'=>'upload.wikimedia.org',
-          'User-Agent' => 'http.rb/5.2.0'
+          'User-Agent' => HTTP::Request::USER_AGENT
         }).
       to_return(status: 200, body: "", headers: {'Content-Type': 'image/jpg'})
 

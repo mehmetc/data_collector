@@ -76,8 +76,12 @@ class DataCollectorInputTest < Minitest::Test
 
     data_out = output.to_uri("file://./test.json", {content_type: 'application/json', tar_name: "test.tar"})
     assert_equal(true, File.exist?('test.tar'))
-    file = Minitar::Input.each_entry(File.open('test.tar', 'r')) do |entry|
-      assert_equal('./test.json', entry.name)
+
+    # minitar 1.2.0: Minitar::Input.each_entry raises NameError (unqualified `Input`), use .open instead
+    Minitar::Input.open(File.open('test.tar', 'rb')) do |input|
+      input.each do |entry|
+        assert_equal('./test.json', entry.name)
+      end
     end
 
     File.unlink('./test.tar') if File.exist?('./test.tar')

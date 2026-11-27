@@ -317,8 +317,9 @@ module DataCollector
         #tar_file = Zlib::GzipWriter.new(File.open("#{tar_file_name}", 'wb'))
         tar_file = File.open("#{tar_file_name}", 'wb')
 
-        Minitar::Output.tar(tar_file) do |f|
-          f.add_file_simple("#{file_name}", {size: result.size, mtime: Time.now.to_i, data: result})
+        # minitar 1.2.0: Minitar::Output.tar raises NameError (unqualified `Output`), use .open instead
+        Minitar::Output.open(tar_file) do |stream|
+          stream.tar.add_file_simple("#{file_name}", {size: result.bytesize, mtime: Time.now.to_i, data: result})
         end
       else
         file_name_absolute_path = File.absolute_path(file_name)

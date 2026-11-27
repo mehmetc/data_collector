@@ -146,14 +146,14 @@ module DataCollector
         raise DataCollector::InputError, "No body found, a POST request needs a body" unless options.key?(:body)
         http_query_options[:body] = options[:body]
 
-        http_response = http.follow.post(escape_uri(uri), http_query_options)
+        http_response = http.follow.post(escape_uri(uri), **http_query_options)
       elsif options.key?(:method) && options[:method].downcase.eql?('put')
         raise DataCollector::InputError, "No body found, a PUT request needs a body" unless options.key?(:body)
         http_query_options[:body] = options[:body]
 
-        http_response = http.follow.put(escape_uri(uri), http_query_options)
+        http_response = http.follow.put(escape_uri(uri), **http_query_options)
       else
-        http_response = http.follow.get(escape_uri(uri), http_query_options)
+        http_response = http.follow.get(escape_uri(uri), **http_query_options)
       end
 
       case http_response.code
@@ -218,13 +218,17 @@ module DataCollector
       data
     end
 
+    # Bypass JSON::LD's default serializer: it hands a JSON::State to MultiJson,
+    # which breaks with json >= 3 (State is no longer Hash-like).
+    JSONLD_SERIALIZER = ->(object, *_args, **_opts) { JSON.generate(object) }
+
     def rdf_to_hash(data, options = {})
       format = options[:file_type] || options[:content_type] || 'text/turtle'
       graph = RDF::Graph.new{ |graph| RDF::Format.content_types[format].first.reader.new(data){|reader| graph << reader}}
 
       return graph if options.with_indifferent_access[:raw]
 
-      data = JSON.parse(graph.dump(:jsonld, validate: false, standard_prefixes: true))
+      JSON.parse(graph.dump(:jsonld, validate: false, standard_prefixes: true, serializer: JSONLD_SERIALIZER))
     end
 
     def from_tempfile(tempfile, options = {}, &block)
