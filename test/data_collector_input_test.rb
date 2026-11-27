@@ -11,6 +11,20 @@ class DataCollectorInputTest < Minitest::Test
     assert_equal(3, data.size)
   end
 
+  # Files are UTF-8 whatever the locale: with LANG unset Ruby defaults to
+  # US-ASCII, and json 3 refuses non-ASCII bytes in a US-ASCII string. A
+  # leading byte-order mark is dropped.
+  def test_input_from_uri_file_reads_utf8_regardless_of_locale
+    previous = Encoding.default_external
+    Encoding.default_external = Encoding::US_ASCII
+    data = DataCollector::Input.new.from_uri('file://test/fixtures/utf8.json')
+
+    assert_equal('Café — été', data['title'])
+    assert_equal(Encoding::UTF_8, data['title'].encoding)
+  ensure
+    Encoding.default_external = previous
+  end
+
   def test_input_from_uri_file_non_standard_uri
     data = DataCollector::Input.new.from_uri("file://test/fixtures/test[123].csv")
     assert_equal(3, data.size)

@@ -19,7 +19,7 @@ module DataCollector
 
         yield a
       elsif !rule_file_name.nil?
-        prg.instance_eval(File.read(rule_file_name))
+        prg.instance_eval(File.read(rule_file_name, encoding: "bom|utf-8"))
       else
         @logger.error('Please supply a block or file')
       end

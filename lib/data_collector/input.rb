@@ -270,7 +270,7 @@ module DataCollector
       options['file_extention'] = ".#{options['file_type']}"
       raise DataCollector::Error, "#{uri.to_s} not found" unless File.exist?("#{absolute_path}")
       unless options.has_key?('raw') && options['raw'] == true
-        @raw = data = File.read("#{absolute_path}")
+        @raw = data = File.read("#{absolute_path}", encoding: "bom|utf-8")
 
         case options['file_extention']
         when '.jsonld'

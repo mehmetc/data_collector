@@ -110,7 +110,7 @@ module DataCollector
     private
     def self.interpret_yaml_with_expressions(yaml_file, variables = {})
       # Read the YAML file content
-      content = File.read(yaml_file)
+      content = File.read(yaml_file, encoding: "bom|utf-8")
 
       # Process any :key: "${expression}" patterns
       processed_content = content.gsub(/:key:\s*"?\$\{([^}]+)\}"?/) do |match|
